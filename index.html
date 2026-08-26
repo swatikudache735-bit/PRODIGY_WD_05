@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather App</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: #87CEEB;
+            padding: 50px;
+        }
+
+        .box {
+            background: white;
+            padding: 30px;
+            max-width: 400px;
+            margin: auto;
+            border-radius: 15px;
+        }
+
+        input {
+            padding: 10px;
+            width: 60%;
+        }
+
+        button {
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        #weather {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="box">
+
+        <h1>🌤️ Weather App</h1>
+
+        <input id="city" placeholder="Enter city">
+
+        <button onclick="getWeather()">Search</button>
+
+        <div id="weather">
+            <p>Enter a city to see the weather.</p>
+        </div>
+
+    </div>
+
+
+    <script>
+
+        async function getWeather() {
+
+            let city = document.getElementById("city").value;
+
+            if (city == "") {
+                alert("Please enter a city");
+                return;
+            }
+
+            // Find latitude and longitude of city
+            let location = await fetch(
+                "https://geocoding-api.open-meteo.com/v1/search?name="
+                + city
+                + "&count=1"
+            );
+
+            let locationData = await location.json();
+
+            if (!locationData.results) {
+                document.getElementById("weather").innerHTML =
+                    "<p>City not found!</p>";
+                return;
+            }
+
+            let place = locationData.results[0];
+
+            let latitude = place.latitude;
+            let longitude = place.longitude;
+
+            // Get weather
+            let response = await fetch(
+                "https://api.open-meteo.com/v1/forecast?latitude="
+                + latitude
+                + "&longitude="
+                + longitude
+                + "&current=temperature_2m,relative_humidity_2m,wind_speed_10m"
+            );
+
+            let data = await response.json();
+
+            let weather = data.current;
+
+            // Display weather
+            document.getElementById("weather").innerHTML = `
+
+                <h2>${place.name}</h2>
+
+                <h1>🌡️ ${weather.temperature_2m}°C</h1>
+
+                <p>💧 Humidity: 
+                    ${weather.relative_humidity_2m}%
+                </p>
+
+                <p>💨 Wind Speed: 
+                    ${weather.wind_speed_10m} km/h
+                </p>
+
+            `;
+        }
+
+    </script>
+
+</body>
+</html>
